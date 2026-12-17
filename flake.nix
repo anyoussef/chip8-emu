@@ -33,8 +33,8 @@
             pkg-config
             sdl3
             catch2_3
-          ] ++ lib.optionals stdenv.isLinux [ gdb ]
-          ++ lib.optionals stdenv.isDarwin [ lldb ];
+          ] ++ lib.optionals stdenv.hostPlatform.isLinux [ gdb ]
+          ++ lib.optionals stdenv.hostPlatform.isDarwin [ lldb ];
 
           shellHook = ''
             exec zsh
