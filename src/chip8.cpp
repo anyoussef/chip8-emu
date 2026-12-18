@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <iostream>
 
 static constexpr std::array<std::uint8_t, 80> font{
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -60,4 +61,74 @@ std::uint16_t Chip8::fetch() {
   pc += 0x2;
 
   return opcode;
+}
+
+void Chip8::cycle() {
+
+  std::uint16_t opcode{fetch()};
+
+  std::uint8_t nibble_kind{static_cast<std::uint8_t>((opcode & 0xF000) >> 12)};
+  std::uint8_t nibble_x{static_cast<std::uint8_t>((opcode & 0x0F00) >> 8)};
+  std::uint8_t nibble_y{static_cast<std::uint8_t>((opcode & 0x00F0) >> 4)};
+  std::uint8_t nibble_n{static_cast<std::uint8_t>(opcode & 0x000F)};
+  std::uint8_t byte_nn{static_cast<std::uint8_t>((opcode & 0x00FF))};
+  std::uint16_t addr_nnn{static_cast<std::uint16_t>((opcode & 0x0FFF))};
+
+  switch (nibble_kind) {
+  case 0x0:
+    if (opcode == 0x00E0)
+      display.fill(false);
+    break;
+
+  case 0x1:
+    pc = addr_nnn;
+    break;
+
+  case 0x6:
+    V[nibble_x] = byte_nn;
+    break;
+
+  case 0x7:
+    V[nibble_x] += byte_nn;
+    break;
+
+  case 0xA:
+    I = addr_nnn;
+    break;
+
+  case 0xD: {
+    const int x = V[nibble_x] % screen_width;
+    const int y = V[nibble_y] % screen_height;
+    V[0xF] = 0;
+
+    std::cerr << "draw x=" << x << " y=" << y << " n=" << int(nibble_n)
+              << " I=0x" << std::hex << I << std::dec << '\n';
+
+    for (int row = 0; row < nibble_n; ++row) {
+      const int screen_y = y + row;
+      if (screen_y >= screen_height)
+        break;
+
+      const std::uint8_t sprite_byte = memory.at(I + row);
+
+      std::uint64_t bits = static_cast<std::uint64_t>(sprite_byte) << 56;
+      bits >>= x;
+
+      if (display[screen_y] & bits)
+        V[0xF] = 1;
+
+      display[screen_y] ^= bits;
+    }
+    break;
+  }
+
+  default:
+    break;
+  }
+}
+
+// tick_timers
+
+bool Chip8::pixel(int x, int y) const {
+  return ((display[y] >> (63 - x)) & 1) != 0;
 }

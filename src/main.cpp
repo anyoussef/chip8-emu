@@ -18,10 +18,15 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  for (int i = 0; i < 10; ++i) {
-    std::uint16_t opcode = chip8.fetch();
-    std::cout << std::hex << std::uppercase << std::setfill('0') << std::setw(4)
-              << opcode << '\n';
+  for (int i = 0; i < 50; ++i) {
+    chip8.cycle();
+  }
+
+  for (int row = 0; row < Chip8::screen_height; ++row) {
+    for (int col = 0; col < Chip8::screen_width; ++col) {
+      std::cout << (chip8.pixel(col, row) ? '#' : ' ');
+    }
+    std::cout << '\n';
   }
 
   return 0;

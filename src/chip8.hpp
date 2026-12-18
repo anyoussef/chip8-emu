@@ -11,6 +11,7 @@ public:
   std::uint16_t fetch();
   void cycle();
   void tick_timers();
+  bool pixel(int x, int y) const;
 
   static constexpr std::uint16_t mem_size = 4096;
 
@@ -29,6 +30,6 @@ private:
   std::uint8_t sp{0x00};
   std::uint8_t delay_timer{0x00};
   std::uint8_t sound_timer{0x00};
-  std::array<bool, (screen_width * screen_height)> display{};
+  std::array<uint64_t, (screen_width * screen_height)> display{};
   std::array<bool, 16> keypad{};
 };
