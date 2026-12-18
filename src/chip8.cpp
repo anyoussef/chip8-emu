@@ -83,7 +83,10 @@ void Chip8::cycle() {
     if (opcode == 0x00E0) {
       display.fill(0);
     } else if (opcode == 0x00EE) {
-      // TODO Return from subroutine
+      if (sp == 0x00)
+        return;
+      sp--;
+      pc = stack[sp];
     }
     break;
 
@@ -92,8 +95,12 @@ void Chip8::cycle() {
     break;
 
   case 0x2:
-    // TODO calls subroutine at NNN
-    // 2NNN
+    if (sp == 0x10)
+      return;
+
+    stack[sp] = pc;
+    sp++;
+    pc = addr_nnn;
     break;
 
   case 0x3:
@@ -227,7 +234,6 @@ void Chip8::cycle() {
 
   case 0xF:
     switch (byte_nn) {
-
     case 0x07:
       // TODO Sets VX to the value of the delay timer
       // Vx = get_delay()
