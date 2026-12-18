@@ -1,5 +1,4 @@
 #include "chip8.hpp"
-#include <iomanip>
 #include <iostream>
 
 int main(int argc, char *argv[]) {
@@ -22,9 +21,9 @@ int main(int argc, char *argv[]) {
     chip8.cycle();
   }
 
-  for (int row = 0; row < Chip8::screen_height; ++row) {
-    for (int col = 0; col < Chip8::screen_width; ++col) {
-      std::cout << (chip8.pixel(col, row) ? '#' : ' ');
+  for (size_t row = 0; row < Chip8::screen_height; ++row) {
+    for (size_t col = 0; col < Chip8::screen_width; ++col) {
+      std::cout << (chip8.pixel(col, row) ? "\u2588" : " ");
     }
     std::cout << '\n';
   }
