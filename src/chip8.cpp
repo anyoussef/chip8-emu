@@ -106,16 +106,28 @@ void Chip8::cycle() {
   case 0x3:
     // TODO skips the next instruction if VX equals NN
     // 3XNN
+
+    if (V[nibble_x] == byte_nn)
+      pc += 2;
+
     break;
 
   case 0x4:
     // TODO Skips the next instruction if VX does not equal NN
     // 4xNN
+
+    if (V[nibble_x] != byte_nn)
+      pc += 2;
+
     break;
 
   case 0x5:
     // TODO Skips the next instruction if VX equals VY
     // 5XY0
+
+    if (V[nibble_x] == V[nibble_y])
+      pc += 2;
+
     break;
 
   case 0x6:
@@ -129,50 +141,80 @@ void Chip8::cycle() {
   case 0x8:
     switch (nibble_n) {
     case 0x0:
-      // TODO Sets VX to the value of VY
+      // Sets VX to the value of VY
       // VX = VY
+      V[nibble_x] = V[nibble_y];
       break;
     case 0x1:
-      // TODO Sets VX to VX or VY
+      // Sets VX to VX or VY
       // VX |= VY
+      V[nibble_x] |= V[nibble_y];
       break;
     case 0x2:
-      // TODO Sets VX to VX and VY
+      // Sets VX to VX and VY
       // VX &= VY
+      V[nibble_x] &= V[nibble_y];
       break;
     case 0x3:
-      // TODO Sets VX to VX xor VY
+      // Sets VX to VX xor VY
       // VX ^= VY
+      V[nibble_x] ^= V[nibble_y];
       break;
-    case 0x4:
-      // TODO Adds VY and VX. VF is set to 1 when there's an overflow and to 0
-      // when there is not
+    case 0x4: {
+      // Adds VY and VX. VF is set to 1 when there's an overflow
+      // and to 0 when there is not
       // VX += VY
+      const std::uint16_t sum = V[nibble_x] + V[nibble_y];
+      V[nibble_x] = static_cast<std::uint8_t>(sum & 0xFF);
+      V[0xF] = (sum > 0xFF) ? 1 : 0;
       break;
-    case 0x5:
-      // TODO Subtracts VY from VX. VF is set to 0 when there's a borrow and to
+    }
+    case 0x5: {
+      // Subtracts VY from VX. VF is set to 0 when there's a borrow and to
       // 1 when there is not VX -= VY
+      const std::uint8_t vx = V[nibble_x];
+      const std::uint8_t vy = V[nibble_y];
+      V[nibble_x] = static_cast<std::uint8_t>(vx - vy);
+      V[0xF] = (vx >= vy) ? 1 : 0;
       break;
-    case 0x6:
-      // TODO Shifts VX right by one. VF is set to the bit that was shifted out
-      // VX >>= 1
+    }
+    case 0x6: {
+      // Shifts VX right by one. VF is set to the bit that was shifted out
+      // 0b10000000 VX >>= 1
+      const std::uint8_t bit = V[nibble_x] & 0x01;
+      V[nibble_x] >>= 1;
+      V[0xF] = bit;
       break;
-    case 0x7:
-      // TODO Sets VX to VY minus VX. VF is set to 0 when there's a borrow and
+    }
+    case 0x7: {
+      // Sets VX to VY minus VX. VF is set to 0 when there's a borrow and
       // to 1 when there is not VX = VY - VX
+      const std::uint8_t vx = V[nibble_x];
+      const std::uint8_t vy = V[nibble_y];
+      V[nibble_x] = static_cast<std::uint8_t>(vy - vx);
+      V[0xF] = (vy >= vx) ? 1 : 0;
       break;
-    case 0xE:
-      // TODO Shifts VX left by one. VF is set to the bit that was shifted out
+    }
+    case 0xE: {
+      // Shifts VX left by one. VF is set to the bit that was shifted out
       // VX <<= 1
+      const std::uint8_t bit = V[nibble_x] >> 7;
+      V[nibble_x] <<= 1;
+      V[0xF] = bit;
       break;
+    }
     default:
       break;
     }
     break;
 
   case 0x9:
-    // TODO Skips the next instruction if VX does not qual VY
+    // Skips the next instruction if VX does not qual VY
     // VX != VY
+
+    if (V[nibble_x] != V[nibble_y])
+      pc += 2;
+
     break;
 
   case 0xA:
