@@ -11,7 +11,7 @@ public:
   std::uint16_t fetch();
   void cycle();
   void tick_timers();
-  bool pixel(int x, int y) const;
+  bool pixel(std::size_t x, std::size_t y) const;
 
   static constexpr std::uint16_t mem_size = 4096;
 
