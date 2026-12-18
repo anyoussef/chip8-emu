@@ -7,7 +7,7 @@
 class Chip8 {
 public:
   Chip8();
-  void load_rom(const std::filesystem::path &);
+  [[nodiscard]] bool load_rom(const std::filesystem::path &);
   std::uint16_t fetch();
   void cycle();
   void tick_timers();
