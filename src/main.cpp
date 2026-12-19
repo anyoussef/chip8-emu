@@ -1,7 +1,10 @@
 #include "chip8.hpp"
+#include <SDL3/SDL.h>
 #include <iostream>
 
 int main(int argc, char *argv[]) {
+
+  SDL_Log("SDL version: %d", SDL_GetVersion());
 
   if (argc < 2) {
     std::cerr << "Not enough arguments" << "\n";
@@ -17,8 +20,14 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  for (int i = 0; i < 50; ++i) {
-    chip8.cycle();
+  constexpr int cycles_per_tick = 11;
+  constexpr int total_ticks = 5000; // about 83 seconds of emulated time
+
+  for (int tick = 0; tick < total_ticks; ++tick) {
+    for (int i = 0; i < cycles_per_tick; ++i) {
+      chip8.cycle();
+    }
+    chip8.tick_timers();
   }
 
   for (size_t row = 0; row < Chip8::screen_height; ++row) {
