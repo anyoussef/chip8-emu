@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <filesystem>
+#include <random>
 
 class Chip8 {
 public:
@@ -32,4 +33,7 @@ private:
   std::uint8_t sound_timer{0x00};
   std::array<uint64_t, (screen_width * screen_height)> display{};
   std::array<bool, 16> keypad{};
+
+  std::mt19937 rng{std::random_device{}()};
+  std::uniform_int_distribution<int> byte_dist{0, 255};
 };
