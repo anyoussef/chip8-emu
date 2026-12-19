@@ -104,7 +104,7 @@ void Chip8::cycle() {
     break;
 
   case 0x3:
-    // TODO skips the next instruction if VX equals NN
+    // skips the next instruction if VX equals NN
     // 3XNN
 
     if (V[nibble_x] == byte_nn)
@@ -113,7 +113,7 @@ void Chip8::cycle() {
     break;
 
   case 0x4:
-    // TODO Skips the next instruction if VX does not equal NN
+    // Skips the next instruction if VX does not equal NN
     // 4xNN
 
     if (V[nibble_x] != byte_nn)
@@ -122,7 +122,7 @@ void Chip8::cycle() {
     break;
 
   case 0x5:
-    // TODO Skips the next instruction if VX equals VY
+    // Skips the next instruction if VX equals VY
     // 5XY0
 
     if (V[nibble_x] == V[nibble_y])
@@ -209,7 +209,7 @@ void Chip8::cycle() {
     break;
 
   case 0x9:
-    // Skips the next instruction if VX does not qual VY
+    // Skips the next instruction if VX does not equal VY
     // VX != VY
 
     if (V[nibble_x] != V[nibble_y])
@@ -222,14 +222,16 @@ void Chip8::cycle() {
     break;
 
   case 0xB:
-    // TODO Jumps to the address NNN plus V0
+    // Jumps to the address NNN plus V0
     // PC = V0 + NNN
+    pc = V[0x00] + addr_nnn;
     break;
 
   case 0xC:
-    // TODO Sets VX to the result of a bitwise and operation on a random number
+    // Sets VX to the result of a bitwise and operation on a random number
     // (typicallyL 0 to 255) and NN
     // Vx = rand() & nn
+    V[nibble_x] = static_cast<std::uint8_t>(byte_dist(rng) & byte_nn);
     break;
 
   case 0xD: {
@@ -277,59 +279,78 @@ void Chip8::cycle() {
   case 0xF:
     switch (byte_nn) {
     case 0x07:
-      // TODO Sets VX to the value of the delay timer
+      // Sets VX to the value of the delay timer
       // Vx = get_delay()
+      V[nibble_x] = delay_timer;
       break;
 
     case 0x0A:
-      // TODO A key press is awaited, and the stored in VX (blocking operation,
+      // A key press is awaited, and the stored in VX (blocking operation,
       // all instruction halted until next key event, delay and sound timers
       // should continue processing)
       // Vx = get_key();
       break;
 
     case 0x15:
-      // TODO Sets delay timer to VX
+      // Sets delay timer to VX
       // delay_timer(Vx)
+      delay_timer = V[nibble_x];
       break;
 
     case 0x18:
-      // TODO Sets the sound timer to VX
+      // Sets the sound timer to VX
       // sound_timer(Vx)
+      sound_timer = V[nibble_x];
       break;
 
     case 0x1E:
-      // TODO Adds VX to I. VF is not affected
+      // Adds VX to I. VF is not affected
       // I += Vx
+      I += static_cast<std::uint16_t>(V[nibble_x]);
       break;
 
     case 0x29:
-      // TODO Sets I to the location of the sprint for the character in VX (only
+      // Sets I to the location of the sprint for the character in VX (only
       // consider the lowest nibble). Characters 0-F (in hexadecimal) are
       // represented by a 4x5 font
       // I = sprite_addr[Vx]
+      I = static_cast<uint16_t>(font_start + (V[nibble_x] & 0x0F) * 5);
       break;
 
-    case 0x33:
-      // TODO Stores the binary-coded decimal representation of VX, with the
+    case 0x33: {
+      // Stores the binary-coded decimal representation of VX, with the
       // hundreds digit in memory at location in I, the tens digit at location
-      // I+1, and the ones digit at location I+2. set_BCD(Vx)
-      // *(I + 0) = BCD(3);
-      // *(I + 1) = BCD(2);
-      // *(I + 2) = BCD(1);
+      // I+1, and the ones digit at location I+2.
+      const std::uint8_t value = V[nibble_x];
+      const std::uint8_t hundreds = static_cast<std::uint8_t>(value / 100);
+      const std::uint8_t tens = static_cast<std::uint8_t>((value / 10) % 10);
+      const std::uint8_t ones = static_cast<std::uint8_t>(value % 10);
+
+      memory.at(I + 0) = hundreds;
+      memory.at(I + 1) = tens;
+      memory.at(I + 2) = ones;
       break;
+    }
 
     case 0x55:
-      // TODO Stores from V0 to VX (including VX) in memory, starting at address
+      // Stores from V0 to VX (including VX) in memory, starting at address
       // I. The offset from I is increased by 1 for each value written, but I
       // itself is left unmodified.
       // reg_dump(Vx, &I)
+
+      for (size_t i = 0; i <= nibble_x; ++i) {
+        memory.at(I + i) = V[i];
+      }
+
       break;
 
     case 0x65:
-      // TODO Fills from V0 to VX (including VX) with values from memory,
+      // Fills from V0 to VX (including VX) with values from memory,
       // starting at address I. The offset from I is increased by 1 for each
-      // value read, but I itself is left unmodified. reg_load(Vx, &I)
+      // value read, but I itself is left unmodified.
+      for (std::size_t i = 0; i <= nibble_x; ++i) {
+        V[i] = memory.at(I + i);
+      }
       break;
 
     default:
@@ -342,7 +363,12 @@ void Chip8::cycle() {
   }
 }
 
-// tick_timers
+void Chip8::tick_timers() {
+  if (delay_timer > 0)
+    delay_timer--;
+  if (sound_timer > 0)
+    sound_timer--;
+}
 
 bool Chip8::pixel(std::size_t x, std::size_t y) const {
   return ((display[y] >> (63 - x)) & 1) != 0;
