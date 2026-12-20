@@ -13,6 +13,7 @@ public:
   void cycle();
   void tick_timers();
   bool pixel(std::size_t x, std::size_t y) const;
+  void set_key(std::size_t key, bool pressed);
 
   static constexpr std::uint16_t mem_size = 4096;
 
