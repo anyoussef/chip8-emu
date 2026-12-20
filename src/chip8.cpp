@@ -260,15 +260,15 @@ void Chip8::cycle() {
   case 0xE:
     switch (byte_nn) {
     case 0x9E:
-      // TODO Skips the next instruction if the key stored in VX (only consider
-      // the lowest nibble) is pressed
-      // if (key() == Vx)
+      // Skips the next instruction if the key stored in VX is pressed
+      if (keypad[V[nibble_x] & 0x0F])
+        pc += 2;
       break;
 
     case 0xA1:
-      // TODO Skips the next instruction if the key stored in VX (only consider
-      // the lowest nibble) is not pressed
-      // if (key() != Vx)
+      // Skips the next instruction if the key stored in VX is not pressed
+      if (!keypad[V[nibble_x] & 0x0F])
+        pc += 2;
       break;
 
     default:
@@ -284,12 +284,20 @@ void Chip8::cycle() {
       V[nibble_x] = delay_timer;
       break;
 
-    case 0x0A:
-      // A key press is awaited, and the stored in VX (blocking operation,
-      // all instruction halted until next key event, delay and sound timers
-      // should continue processing)
-      // Vx = get_key();
+    case 0x0A: {
+      // Waits for a key press and stores it in VX. Timers keep running
+      bool pressed = false;
+      for (std::size_t key = 0; key < keypad.size(); ++key) {
+        if (keypad[key]) {
+          V[nibble_x] = static_cast<std::uint8_t>(key);
+          pressed = true;
+          break;
+        }
+      }
+      if (!pressed)
+        pc -= 2; // repeat this instruction next cycle
       break;
+    }
 
     case 0x15:
       // Sets delay timer to VX
@@ -372,4 +380,10 @@ void Chip8::tick_timers() {
 
 bool Chip8::pixel(std::size_t x, std::size_t y) const {
   return ((display[y] >> (63 - x)) & 1) != 0;
+}
+
+void Chip8::set_key(std::size_t key, bool pressed) {
+  if (key >= keypad.size())
+    return;
+  keypad[key] = pressed;
 }
