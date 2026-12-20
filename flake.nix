@@ -1,5 +1,5 @@
 {
-  description = "Template for dev environment";
+  description = "Chip-8 Development Enviornment Flake";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
